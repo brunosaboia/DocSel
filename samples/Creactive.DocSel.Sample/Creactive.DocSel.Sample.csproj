@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Creactive.DocSel\Creactive.DocSel.csproj" />
+    <ProjectReference Include="..\..\src\Creactive.DocSel.OfficeImo\Creactive.DocSel.OfficeImo.csproj" />
+    <None Include="..\4473.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="../samples/Creactive.DocSel.Sample/Creactive.DocSel.Sample.csproj" />
+  <Project Path="Creactive.DocSel.OfficeImo/Creactive.DocSel.OfficeImo.csproj" />
   <Project Path="Creactive.DocSel.Tests/Creactive.DocSel.Tests.csproj" />
   <Project Path="Creactive.DocSel/Creactive.DocSel.csproj" />
 </Solution>
