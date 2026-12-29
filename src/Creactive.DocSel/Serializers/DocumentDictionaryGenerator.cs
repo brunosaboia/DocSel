@@ -57,17 +57,7 @@ namespace Creactive.DocSel.Serializers
                     if (DocumentKeyAttribute != null)
                     {
                         var value = prop.GetValue(obj);
-                        object defaultValue;
-
-                        if (prop.PropertyType.IsValueType)
-                        {
-                            defaultValue = Activator.CreateInstance(prop.PropertyType);
-                        }
-                        else
-                        {
-                            defaultValue = null;
-                        }
-                        if (value == null || value == defaultValue)
+                        if (value == null || IsUnset(prop.PropertyType, value))
                         {
                             continue;
                         }
@@ -184,6 +174,15 @@ namespace Creactive.DocSel.Serializers
             }
 
             return valuesDict;
+        }
+
+        /// <summary>
+        /// Value types cannot tell "not set" from their default value, so the default is taken as not set.
+        /// Use a nullable type (such as int?) to write a zero. A false bool is an answer, and is always written.
+        /// </summary>
+        private static bool IsUnset(Type type, object value)
+        {
+            return type.IsValueType && type != typeof(bool) && value.Equals(Activator.CreateInstance(type));
         }
     }
 }

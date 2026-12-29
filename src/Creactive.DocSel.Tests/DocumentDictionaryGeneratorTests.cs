@@ -40,6 +40,25 @@ namespace Creactive.DocSel.Tests
         }
 
         [Fact]
+        public void UnsetValueTypes_AreSkipped()
+        {
+            var result = DocumentDictionaryGenerator.GenerateValuesDictionary<ValueTypesModel>(new ValueTypesModel());
+
+            // A bool is always an answer
+            Assert.Equal(new Dictionary<string, object> { ["Agree"] = false }, result);
+        }
+
+        [Fact]
+        public void NullableZero_IsWritten()
+        {
+            var model = new ValueTypesModel { OptionalCount = 0 };
+
+            var result = DocumentDictionaryGenerator.GenerateValuesDictionary<ValueTypesModel>(model);
+
+            Assert.Equal(0, result["OptionalCount"]);
+        }
+
+        [Fact]
         public void IndexPlaceholder_IsNotReplacedAtTopLevel()
         {
             // The {} placeholder is only substituted when serializing list elements (index >= 0).

@@ -129,6 +129,27 @@ namespace Creactive.DocSel.Tests.Models
     }
 
     /// <summary>
+    /// Value types, which have a default value even when nothing was set.
+    /// </summary>
+    public class ValueTypesModel
+    {
+        [DocumentValue("Count")]
+        public int Count { get; set; }
+
+        [DocumentValue("OptionalCount")]
+        public int? OptionalCount { get; set; }
+
+        [DocumentValue("Date")]
+        public DateTime Date { get; set; }
+
+        [DocumentValue("Agree")]
+        public bool Agree { get; set; }
+
+        [DocumentKeyValue]
+        public KeyValuePair<string, string> Dynamic { get; set; }
+    }
+
+    /// <summary>
     /// Maps directly onto the "Name" (text) and "Agree" (checkbox) fields of the
     /// integration-test template PDF.
     /// </summary>
