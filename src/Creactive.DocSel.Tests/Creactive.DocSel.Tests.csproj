@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Creactive.DocSel\Creactive.DocSel.csproj" />
+    <None Include="..\..\samples\4473.pdf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

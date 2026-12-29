@@ -119,6 +119,22 @@ namespace Creactive.DocSel.Tests
         }
 
         [Fact]
+        public void FlattenDocument_LocksNestedFields()
+        {
+            var path = Path.Combine(_dir, "flattened.pdf");
+            using (var doc = PdfReader.Open(Path.Combine(AppContext.BaseDirectory, "4473.pdf"), PdfDocumentOpenMode.Modify))
+            {
+                PdfSharpHelper.FlattenDocument(doc);
+                doc.Save(path);
+            }
+
+            using var result = PdfReader.Open(path, PdfDocumentOpenMode.Import);
+            var fields = result.AcroForm.Fields;
+            Assert.Equal(149, fields.DescendantNames.Length);
+            Assert.All(fields.DescendantNames, name => Assert.True(fields[name].ReadOnly, name));
+        }
+
+        [Fact]
         public void WritePdfValues_OnDocument_ReturnsFilledInMemoryDocument()
         {
             using var doc = PdfReader.Open(_templatePath, PdfDocumentOpenMode.Modify);

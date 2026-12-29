@@ -20,10 +20,12 @@ namespace Creactive.DocSel.PdfSharp
         /// <param name="document">The document to flatten</param>
         public static void FlattenDocument(PdfDocument document)
         {
-            document.AcroForm.Fields.Names.ToList().ForEach(n =>
+            // Fields can be nested in groups, and do not inherit the setting if they have flags of their own
+            var fields = document.AcroForm.Fields;
+            foreach (var name in fields.DescendantNames)
             {
-                document.AcroForm.Fields[n].ReadOnly = true;
-            });
+                fields[name].ReadOnly = true;
+            }
         }
 
         /// <summary>
