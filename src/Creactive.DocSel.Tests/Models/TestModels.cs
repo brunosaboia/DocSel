@@ -128,6 +128,27 @@ namespace Creactive.DocSel.Tests.Models
         public KeyValuePair<string, string> Dynamic { get; set; }
     }
 
+    public enum Size
+    {
+        Small,
+        Large
+    }
+
+    public class NullableTypesModel
+    {
+        [DocumentValue("Count")]
+        public int? Count { get; set; }
+
+        [DocumentValue("Size")]
+        public Size? Size { get; set; }
+
+        [DocumentValue("Agree")]
+        public bool? Agree { get; set; }
+
+        [DocumentSplitBool("Yes", "No")]
+        public bool? Answer { get; set; }
+    }
+
     /// <summary>
     /// Value types, which have a default value even when nothing was set.
     /// </summary>
@@ -136,8 +157,8 @@ namespace Creactive.DocSel.Tests.Models
         [DocumentValue("Count")]
         public int Count { get; set; }
 
-        [DocumentValue("OptionalCount")]
-        public int? OptionalCount { get; set; }
+        [DocumentValue("Size")]
+        public Size Size { get; set; }
 
         [DocumentValue("Date")]
         public DateTime Date { get; set; }

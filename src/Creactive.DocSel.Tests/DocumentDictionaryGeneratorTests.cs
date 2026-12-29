@@ -40,22 +40,32 @@ namespace Creactive.DocSel.Tests
         }
 
         [Fact]
-        public void UnsetValueTypes_AreSkipped()
+        public void DefaultValues_AreWritten_ExceptDatesAndKeyValues()
         {
             var result = DocumentDictionaryGenerator.GenerateValuesDictionary<ValueTypesModel>(new ValueTypesModel());
 
-            // A bool is always an answer
-            Assert.Equal(new Dictionary<string, object> { ["Agree"] = false }, result);
+            Assert.Equal(new Dictionary<string, object> { ["Count"] = 0, ["Size"] = Size.Small, ["Agree"] = false }, result);
         }
 
         [Fact]
-        public void NullableZero_IsWritten()
+        public void NullableTypes_AreSkippedWhenNull()
         {
-            var model = new ValueTypesModel { OptionalCount = 0 };
+            var result = DocumentDictionaryGenerator.GenerateValuesDictionary<NullableTypesModel>(new NullableTypesModel());
 
-            var result = DocumentDictionaryGenerator.GenerateValuesDictionary<ValueTypesModel>(model);
+            Assert.Empty(result);
+        }
 
-            Assert.Equal(0, result["OptionalCount"]);
+        [Fact]
+        public void NullableTypes_AreWrittenWhenSetToTheirDefault()
+        {
+            var model = new NullableTypesModel { Count = 0, Size = Size.Small, Agree = false, Answer = false };
+
+            var result = DocumentDictionaryGenerator.GenerateValuesDictionary<NullableTypesModel>(model);
+
+            Assert.Equal(new Dictionary<string, object>
+            {
+                ["Count"] = 0, ["Size"] = Size.Small, ["Agree"] = false, ["Yes"] = false, ["No"] = true
+            }, result);
         }
 
         [Fact]
