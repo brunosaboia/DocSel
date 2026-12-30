@@ -1,4 +1,5 @@
-﻿using PdfSharp.Drawing;
+﻿using Creactive.DocSel.Serializers;
+using PdfSharp.Drawing;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.AcroForms;
 using PdfSharp.Pdf.IO;
@@ -123,11 +124,12 @@ namespace Creactive.DocSel.PdfSharp
         /// <param name="destinationPath">The filled PDF path</param>
         /// <param name="dict">A <see cref="Dictionary{string, object}"/> containing the fields and values to fill the PDF with</param>
         /// <param name="flatten">Indicates whether to flatten the document, that is prevet further changes after saving</param>
-        public static void WritePdfValues(string sourcePath, string destinationPath, Dictionary<string, object> dict, bool flatten = true)
+        /// <param name="strict">Whether to throw a <see cref="MissingFieldsException"/>, before changing anything, if the form lacks a field there is a value for. Such values are ignored otherwise</param>
+        public static void WritePdfValues(string sourcePath, string destinationPath, Dictionary<string, object> dict, bool flatten = true, bool strict = false)
         {
             using (var pdfDocument = PdfReader.Open(sourcePath, PdfDocumentOpenMode.Modify))
             {
-                WritePdfValues(pdfDocument, dict, flatten);
+                WritePdfValues(pdfDocument, dict, flatten, strict);
                 pdfDocument.Save(destinationPath);
                 pdfDocument.Close();
             }
@@ -139,9 +141,19 @@ namespace Creactive.DocSel.PdfSharp
         /// <param name="document">The <see cref="PdfDocument"/> to be filled</param>
         /// <param name="dict">A <see cref="Dictionary{string, object}"/> containing the fields and values to fill the PDF with</param>
         /// <param name="flatten">Indicates whether to flatten the document, that is prevet further changes after saving</param>
-        public static void WritePdfValues(PdfDocument document, Dictionary<string, object> dict, bool flatten = true)
+        /// <param name="strict">Whether to throw a <see cref="MissingFieldsException"/>, before changing anything, if the form lacks a field there is a value for. Such values are ignored otherwise</param>
+        public static void WritePdfValues(PdfDocument document, Dictionary<string, object> dict, bool flatten = true, bool strict = false)
         {
             var form = document.AcroForm;
+            var fieldNames = new HashSet<string>(form.Fields.DescendantNames);
+
+            if (strict)
+            {
+                var missing = dict.Keys.Where(name => !fieldNames.Contains(name)).ToList();
+                if (missing.Count > 0)
+                    throw new MissingFieldsException(missing);
+            }
+
             if (form.Elements.ContainsKey("/NeedAppearances"))
             {
                 form.Elements["/NeedAppearances"] = new PdfBoolean(true);
@@ -155,7 +167,7 @@ namespace Creactive.DocSel.PdfSharp
 
             foreach (var kvp in dict)
             {
-                if (!fields.DescendantNames.Contains(kvp.Key))
+                if (!fieldNames.Contains(kvp.Key))
                     continue;
 
                 fields[kvp.Key].ReadOnly = false;

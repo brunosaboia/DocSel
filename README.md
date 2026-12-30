@@ -27,3 +27,13 @@ The type of a property says whether its value is optional:
 - a `DateTime` that was not set and an empty `KeyValuePair` are left out.
 
 Use nullable types for questions that may stay unanswered: a `bool` that nobody set answers "no".
+
+## Strict mode ##
+By default, values for fields that the form does not have are ignored. Pass `strict: true` to get a
+`MissingFieldsException` listing them instead, for example to notice that a form was revised:
+
+```csharp
+PdfSharpSerializer.WriteDocumentFromClass<MyForm>(form, "template.pdf", "filled.pdf", strict: true);
+```
+
+Only fields that have a value are checked, so test with an object that has every property set.
