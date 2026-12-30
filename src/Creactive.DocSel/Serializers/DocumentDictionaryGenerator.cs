@@ -57,17 +57,7 @@ namespace Creactive.DocSel.Serializers
                     if (DocumentKeyAttribute != null)
                     {
                         var value = prop.GetValue(obj);
-                        object defaultValue;
-
-                        if (prop.PropertyType.IsValueType)
-                        {
-                            defaultValue = Activator.CreateInstance(prop.PropertyType);
-                        }
-                        else
-                        {
-                            defaultValue = null;
-                        }
-                        if (value == null || value == defaultValue)
+                        if (value == null || IsUnset(value))
                         {
                             continue;
                         }
@@ -184,6 +174,16 @@ namespace Creactive.DocSel.Serializers
             }
 
             return valuesDict;
+        }
+
+        /// <summary>
+        /// Zero, false and the first value of an enum are valid answers, so they are written. Nullable
+        /// types are the way to leave a field out. These defaults are the exception, as they are never an answer.
+        /// </summary>
+        private static bool IsUnset(object value)
+        {
+            return value is DateTime date && date == default
+                || value is KeyValuePair<string, string> pair && pair.Key == null;
         }
     }
 }

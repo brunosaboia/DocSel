@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Creactive.DocSel.Tests/Creactive.DocSel.Tests.csproj" />
+  <Project Path="Creactive.DocSel/Creactive.DocSel.csproj" />
+</Solution>

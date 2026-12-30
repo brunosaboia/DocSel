@@ -19,7 +19,11 @@ Currently, DocSerializer can serialize the following object types:
 - KeyValuePair (for when an answer can go in different fields);
 - IList<T> (for a list with sequential integer values for field names);
 
+## Optional values ##
+The type of a property says whether its value is optional:
 
- 
+- `int`, `bool`, enums and similar types are always written, including `0` and `false`;
+- `int?`, `bool?` and other nullable types are left out when they are `null`, and so are strings;
+- a `DateTime` that was not set and an empty `KeyValuePair` are left out.
 
- 
+Use nullable types for questions that may stay unanswered: a `bool` that nobody set answers "no".

@@ -4,7 +4,6 @@ using PdfSharp.Pdf.AcroForms;
 using PdfSharp.Pdf.IO;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 
@@ -21,26 +20,11 @@ namespace Creactive.DocSel.PdfSharp
         /// <param name="document">The document to flatten</param>
         public static void FlattenDocument(PdfDocument document)
         {
-            document.AcroForm.Fields.Names.ToList().ForEach(n =>
+            // Fields can be nested in groups, and do not inherit the setting if they have flags of their own
+            var fields = document.AcroForm.Fields;
+            foreach (var name in fields.DescendantNames)
             {
-                document.AcroForm.Fields[n].ReadOnly = true;
-            });
-        }
-
-        /// <summary>
-        /// Inserts a image in a given page and position
-        /// </summary>
-        /// <param name="document">The <see cref="PdfDocument"/> to insert the image to</param>
-        /// <param name="image">The <see cref="Bitmap"/> that will be inserted</param>
-        /// <param name="page">The page number</param>
-        /// <param name="x">Image's X position on page</param>
-        /// <param name="y">Image's Y position on page</param>
-        public static void InsertImage(PdfDocument document, Bitmap image, int page, double x, double y)
-        {
-            using (var memStream = new MemoryStream())
-            {
-                image.Save(memStream, System.Drawing.Imaging.ImageFormat.Png);
-                InsertImage(document, memStream, page, x, y);
+                fields[name].ReadOnly = true;
             }
         }
 
